@@ -884,27 +884,89 @@ bool PersistDirectTokenResult(std::uint64_t eprocess, size_t blindglass_round,
   return ok;
 }
 
+// Find the per-adapter DOS link instead of embedding a machine-specific GUID.
+// The query is read-only and rejects similarly named devices that do not
+// implement the expected RSS OID. Refuse ambiguity when multiple adapters fit.
+HANDLE OpenIntelProDevice() {
+  std::vector<wchar_t> names(32768);
+  DWORD used = 0;
+  for (unsigned attempt = 0; attempt < 6; ++attempt) {
+    used = QueryDosDeviceW(nullptr, names.data(),
+                           static_cast<DWORD>(names.size()));
+    if (used != 0) break;
+    if (GetLastError() != ERROR_INSUFFICIENT_BUFFER ||
+        names.size() >= 1048576)
+      break;
+    names.resize(names.size() * 2);
+  }
+  HANDLE selected = INVALID_HANDLE_VALUE;
+  size_t candidates = 0;
+  size_t valid = 0;
+  for (size_t pos = 0; pos < used;) {
+    size_t end = pos;
+    while (end < used && names[end] != L'\0') ++end;
+    if (end == pos || end == used) break;
+    std::wstring name(names.data() + pos, end - pos);
+    pos = end + 1;
+    if (name.size() <= 10 ||
+        _wcsnicmp(name.c_str(), L"INTELPRO_{", 10) != 0 ||
+        name.back() != L'}')
+      continue;
+    ++candidates;
+    const std::wstring path = std::wstring(L"\\\\.\\") + name;
+    HANDLE handle = CreateFileW(path.c_str(), 0,
+                                FILE_SHARE_READ | FILE_SHARE_WRITE |
+                                    FILE_SHARE_DELETE,
+                                nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL,
+                                nullptr);
+    if (handle == INVALID_HANDLE_VALUE) continue;
+    const IoResult query = QueryRss(handle);
+    if (query.ok && query.status == 0 && query.bytes >= kWrapperBytes &&
+        query.result_length >= kRssHeaderBytesRevision2 &&
+        query.result_length <= query.bytes - kWrapperBytes) {
+      ++valid;
+      if (selected == INVALID_HANDLE_VALUE) {
+        selected = handle;
+        continue;
+      }
+    }
+    CloseHandle(handle);
+  }
+  std::printf("DISCOVERY|candidates=%zu|valid=%zu\n", candidates, valid);
+  if (valid != 1 && selected != INVALID_HANDLE_VALUE) {
+    CloseHandle(selected);
+    selected = INVALID_HANDLE_VALUE;
+  }
+  if (valid != 1)
+    SetLastError(valid == 0 ? ERROR_NOT_FOUND : ERROR_MORE_DATA);
+  return selected;
+}
+
 } // namespace
 
 int wmain(int argc, wchar_t** argv) {
-  const bool auto_release =
-      argc == 3 && std::wcscmp(argv[2], L"--auto-release") == 0;
-  if (argc != 2 && !auto_release) {
-    std::puts("usage: e1i_token_direct.exe <device-path> [--auto-release]");
+  const bool check_device =
+      argc == 2 && std::wcscmp(argv[1], L"--check-device") == 0;
+  const bool hold = argc == 2 && std::wcscmp(argv[1], L"--hold") == 0;
+  if (argc != 1 && !check_device && !hold) {
+    std::puts("usage: e1i_token_direct.exe [--check-device|--hold]");
     return 1;
   }
+  const bool auto_release = !hold;
   setvbuf(stdout, nullptr, _IONBF, 0);
   PrintIdentity();
 
-  HANDLE handle = CreateFileW(
-      argv[1], 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-      nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  HANDLE handle = OpenIntelProDevice();
   std::printf("OPEN|ok=%u|gle=%lu|handle=0x%llx\n",
               handle != INVALID_HANDLE_VALUE, GetLastError(),
               static_cast<unsigned long long>(
                   reinterpret_cast<std::uintptr_t>(handle)));
   if (handle == INVALID_HANDLE_VALUE)
     return 2;
+  if (check_device) {
+    CloseHandle(handle);
+    return 0;
+  }
 
   const IoResult baseline_query = QueryRss(handle);
   PrintIo("BASELINE_QUERY", baseline_query);
