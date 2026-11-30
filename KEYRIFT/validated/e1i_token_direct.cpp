@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <cwchar>
 #include <map>
 #include <string>
 #include <tuple>
@@ -886,8 +887,10 @@ bool PersistDirectTokenResult(std::uint64_t eprocess, size_t blindglass_round,
 } // namespace
 
 int wmain(int argc, wchar_t** argv) {
-  if (argc != 2) {
-    std::puts("usage: e1i_token_direct.exe <device-path>");
+  const bool auto_release =
+      argc == 3 && std::wcscmp(argv[2], L"--auto-release") == 0;
+  if (argc != 2 && !auto_release) {
+    std::puts("usage: e1i_token_direct.exe <device-path> [--auto-release]");
     return 1;
   }
   setvbuf(stdout, nullptr, _IONBF, 0);
@@ -1518,10 +1521,11 @@ int wmain(int argc, wchar_t** argv) {
               static_cast<unsigned long long>(observed_token), restore_match);
   bool post_chain_timed_release = false;
   const bool post_chain_released =
-      post_chain_ready && WaitForPostChainRelease(&post_chain_timed_release);
-  std::printf("POST_CHAIN_GATE_RELEASE|value=%u|timed_release=%u|"
+      post_chain_ready &&
+      (auto_release || WaitForPostChainRelease(&post_chain_timed_release));
+  std::printf("POST_CHAIN_GATE_RELEASE|value=%u|timed_release=%u|auto_release=%u|"
               "observation_window_ms=180000\n",
-              post_chain_released, post_chain_timed_release);
+              post_chain_released, post_chain_timed_release, auto_release);
   DeleteFileW(kPostChainReadyPath);
   DeleteFileW(kPostChainReleasePath);
   const size_t port_count = spray.ports.size();
