@@ -1,4 +1,4 @@
-// RECOGNIZER_RIFT: an unchecked PM recognizer offset reaches a kernel OOB read.
+// PHANTOMTAG: an unchecked PM recognizer offset reaches a kernel OOB read.
 // --control performs a valid add/remove; --trigger is crash-capable.
 #include "../common/intelpro.hpp"
 
@@ -8,7 +8,7 @@ int wmain(int argc, wchar_t** argv) {
     const bool control = argc == 3 && std::wcscmp(argv[1], L"--control") == 0;
     const bool trigger = argc == 3 && std::wcscmp(argv[1], L"--trigger") == 0;
     if (!control && !trigger) {
-        std::puts("usage: recognizer_rift.exe --control|--trigger <device-path>");
+        std::puts("usage: phantomtag.exe --control|--trigger <device-path>");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;

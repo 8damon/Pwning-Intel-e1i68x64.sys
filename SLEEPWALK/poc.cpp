@@ -1,4 +1,4 @@
-// WAKEWRAP: 32-bit PatternOffset + PatternSize wraps past the extent check.
+// SLEEPWALK: 32-bit PatternOffset + PatternSize wraps past the extent check.
 // One request is expected to bugcheck the authorized test VM (0xD1 read).
 #include "../common/intelpro.hpp"
 
@@ -6,7 +6,7 @@
 
 int wmain(int argc, wchar_t** argv) {
     if (argc != 3 || std::wcscmp(argv[1], L"--trigger") != 0) {
-        std::puts("usage: wakewrap.exe --trigger <device-path>  (crash-capable)");
+        std::puts("usage: sleepwalk.exe --trigger <device-path>  (crash-capable)");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;

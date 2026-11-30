@@ -1,4 +1,4 @@
-# WAKEWRAP
+# SLEEPWALK
 
 **Classification:** reproduced local kernel denial of service from a non-admin Medium caller. The 24-byte `NDIS_PM_PACKET_PATTERN` has `PatternOffset=0x80000000` and `PatternSize=0x80000018`. Their 32-bit sum wraps to `0x18`, satisfying the driver's extent check. The checksum path then uses the unwrapped values and reads out of bounds at `e1i68x64+0xA8B1`.
 

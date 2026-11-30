@@ -1,4 +1,4 @@
-// TABLEWRAP: the 16-bit RSS table size doubles for allocation, while the
+// ORIGAMI: the 16-bit RSS table size doubles for allocation, while the
 // original 16-bit size drives the copy. This is a one-byte boundary marker.
 #include "../common/intelpro.hpp"
 
@@ -6,7 +6,7 @@
 
 int wmain(int argc, wchar_t** argv) {
     if (argc != 3 || std::wcscmp(argv[1], L"--trigger") != 0) {
-        std::puts("usage: tablewrap.exe --trigger <device-path>  (crash-capable)");
+        std::puts("usage: origami.exe --trigger <device-path>  (crash-capable)");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;

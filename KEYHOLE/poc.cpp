@@ -1,4 +1,4 @@
-// KEYRIFT: the RSS key offset is not bounded to the declared input object.
+// KEYHOLE: the RSS key offset is not bounded to the declared input object.
 // The controlled case proves the parser accepts an out-of-object offset; the
 // second case reads 40 bytes beyond the shared METHOD_BUFFERED allocation.
 #include "../common/intelpro.hpp"
@@ -36,7 +36,7 @@ std::vector<BYTE> request(const std::vector<BYTE>& baseline, DWORD key_offset,
 
 int wmain(int argc, wchar_t** argv) {
     if (argc != 3 || std::wcscmp(argv[1], L"--probe") != 0) {
-        std::puts("usage: keyrift.exe --probe <device-path>  (kernel OOB read may crash)");
+        std::puts("usage: keyhole.exe --probe <device-path>  (kernel OOB read may crash)");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;

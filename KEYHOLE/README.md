@@ -1,4 +1,4 @@
-# KEYRIFT
+# KEYHOLE
 
 **Classification:** reproduced selected constrained kernel read, including a live `_EPROCESS.Token` fast-reference disclosure. The RSS setter checks aggregate sizes but does not establish `HashSecretKeyOffset + HashSecretKeySize <= logical input length`. At `e1i68x64+0x263C7`, it copies 40 bytes from `SystemBuffer + caller_offset` into the adapter RSS key; a valid query returns that key. A chosen positive 32-bit offset is constrained by allocation-base recurrence and target reachability. This is not a universal arbitrary kernel reader.
 

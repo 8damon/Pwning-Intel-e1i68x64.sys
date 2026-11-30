@@ -1,4 +1,4 @@
-# MASKWRAP
+# UNDERTOW
 
 **Classification:** reproduced controlled kernel heap overflow and local denial of service. The wake-pattern constructor calculates `MaskSize + PatternSize + 0x28` in 32 bits for allocation, then copies the original `MaskSize`. With `MaskSize=0xFFFFFFDF` and `PatternSize=1`, the allocation argument wraps to **8 bytes** while the first copy retains a huge length. The input contains a bounded 64 KiB attacker marker tail; a later out-of-bounds source read typically terminates the copy.
 

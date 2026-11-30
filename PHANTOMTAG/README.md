@@ -1,4 +1,4 @@
-# RECOGNIZER_RIFT
+# PHANTOMTAG
 
 **Classification:** reproduced local kernel denial of service from a non-admin Medium caller. The PM recognizer derives a pointer from attacker-controlled `payload+0xA8` without proving that the referenced data lies inside the `0xB0`-byte request. Selector `4`, descriptor `0x3F`, and offset `0xFFFFFFFF` reach an out-of-bounds dereference at `e1i68x64+0xA818`.
 

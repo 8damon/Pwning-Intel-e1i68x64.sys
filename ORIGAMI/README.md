@@ -1,4 +1,4 @@
-# TABLEWRAP
+# ORIGAMI
 
 **Classification:** reproduced RSS table size-wrap kernel heap overflow, with a chosen-byte cross-page write and cross-object corruption. The driver doubles a 16-bit table size for allocation at `e1i68x64+0x2626E`, but copies the original size at `+0x2638B`. For `S=0xF001`, the 16-bit allocation argument is `0xE002`; the last table byte is beyond that requested size, at buffer+`0xF000` in the next page. The exact pool charge for this run was not directly measured. An observer saw the chosen `0x5A` byte there. Other placement tests showed four chosen bytes in a live named-pipe record and one zeroed live `_EPROCESS.Token`, each followed by a bugcheck. Placement in those tests used privileged observation; no Medium-only arbitrary destination, surviving Token change, or LPE was shown.
 
