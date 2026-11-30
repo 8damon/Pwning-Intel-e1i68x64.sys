@@ -189,6 +189,9 @@ void PrintIdentity() {
       L"IDENTITY|pid=%lu|sid=%ls|integrity=0x%lx|elevated=%u|admin=%u\n",
       GetCurrentProcessId(), sid_text ? sid_text : L"unknown", integrity,
       elevation.TokenIsElevated, is_admin != FALSE);
+  if (integrity != SECURITY_MANDATORY_MEDIUM_RID ||
+      elevation.TokenIsElevated || is_admin)
+    std::puts("IDENTITY_WARNING|historical_reproduction_requires_nonadmin_medium");
   if (sid_text)
     LocalFree(sid_text);
   CloseHandle(token);
@@ -899,8 +902,18 @@ HANDLE OpenIntelProDevice() {
       break;
     names.resize(names.size() * 2);
   }
+  if (used == 0) {
+    const DWORD error = GetLastError();
+    std::printf("DISCOVERY_ERROR|stage=enumerate_dos_devices|win32=%lu\n",
+                error);
+    SetLastError(error);
+    return INVALID_HANDLE_VALUE;
+  }
   HANDLE selected = INVALID_HANDLE_VALUE;
+  std::wstring selected_path;
+  size_t dos_names = 0;
   size_t candidates = 0;
+  size_t opened = 0;
   size_t valid = 0;
   for (size_t pos = 0; pos < used;) {
     size_t end = pos;
@@ -908,6 +921,7 @@ HANDLE OpenIntelProDevice() {
     if (end == pos || end == used) break;
     std::wstring name(names.data() + pos, end - pos);
     pos = end + 1;
+    ++dos_names;
     if (name.size() <= 10 ||
         _wcsnicmp(name.c_str(), L"INTELPRO_{", 10) != 0 ||
         name.back() != L'}')
@@ -919,26 +933,46 @@ HANDLE OpenIntelProDevice() {
                                     FILE_SHARE_DELETE,
                                 nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL,
                                 nullptr);
-    if (handle == INVALID_HANDLE_VALUE) continue;
+    if (handle == INVALID_HANDLE_VALUE) {
+      std::printf("DISCOVERY_CANDIDATE|path=%ls|open=0|win32=%lu\n",
+                  path.c_str(), GetLastError());
+      continue;
+    }
+    ++opened;
     const IoResult query = QueryRss(handle);
-    if (query.ok && query.status == 0 && query.bytes >= kWrapperBytes &&
+    const bool accepted =
+        query.ok && query.status == 0 && query.bytes >= kWrapperBytes &&
         query.result_length >= kRssHeaderBytesRevision2 &&
-        query.result_length <= query.bytes - kWrapperBytes) {
+        query.result_length <= query.bytes - kWrapperBytes;
+    std::printf("DISCOVERY_CANDIDATE|path=%ls|open=1|rss_query_ok=%u|"
+                "win32=%lu|ndis=0x%08lx|bytes=%lu|length=%lu|accepted=%u\n",
+                path.c_str(), query.ok, query.gle, query.status, query.bytes,
+                query.result_length, accepted);
+    if (accepted) {
       ++valid;
       if (selected == INVALID_HANDLE_VALUE) {
         selected = handle;
+        selected_path = path;
         continue;
       }
     }
     CloseHandle(handle);
   }
-  std::printf("DISCOVERY|candidates=%zu|valid=%zu\n", candidates, valid);
+  std::printf("DISCOVERY|dos_names=%zu|candidates=%zu|opened=%zu|valid=%zu\n",
+              dos_names, candidates, opened, valid);
   if (valid != 1 && selected != INVALID_HANDLE_VALUE) {
     CloseHandle(selected);
     selected = INVALID_HANDLE_VALUE;
   }
-  if (valid != 1)
+  if (valid == 1) {
+    std::printf("DISCOVERY_SELECTED|path=%ls\n", selected_path.c_str());
+    SetLastError(ERROR_SUCCESS);
+  } else {
+    std::puts(valid == 0
+                  ? "DISCOVERY_HINT|no_usable_intelpro_interface_on_this_system"
+                  : "DISCOVERY_HINT|multiple_usable_intelpro_interfaces");
     SetLastError(valid == 0 ? ERROR_NOT_FOUND : ERROR_MORE_DATA);
+  }
   return selected;
 }
 
