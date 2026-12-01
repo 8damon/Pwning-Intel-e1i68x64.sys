@@ -1,6 +1,6 @@
-# Intel `e1i68x64.sys` vulnerability research
+> Submitted to Intel via Intigriti Vulnerability Disclosure Program (VDP) EST: 4 months ago, still in triage, too slow. I haven't spent a lot of time on these, I found them indirectly/by accident while analyzing Windows's kernel networking stack.
 
-Six distinct defects in Intel `e1i68x64.sys` 12.19.1.32 are documented here. Each directory contains a small, commented source PoC and a finding-specific README. The tested driver was 576,000 bytes.
+# Intel `e1i68x64.sys` Vulnerabilities
 
 | Severity | Root codename | Defect | Best demonstrated impact | PoC |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,3 @@ cl /nologo /std:c++17 /EHsc /W4 /WX SLEEPWALK\poc.cpp /Fe:SLEEPWALK.exe /link Ad
 ```
 
 Replace the directory/name for the other five small PoCs. Supply `--control`, `--trigger`, or `--probe` followed by the device interface path as shown in each source's usage message. The KEYHOLE [disclosure path](KEYHOLE/validated/) has separate build/run instructions. The six small PoCs require a non-admin Medium token. `--trigger` paths can crash or hang a system; run only in an authorized disposable lab target. Packaging/build validation of this repository does not itself reproduce the historical results.
-
-## Evidence standard
-
-Each finding README states the observed runtime effect and its limits. Full logs and dumps are held outside this repository. A fresh run must verify the driver version, OS build, attacker identity, debugger/Verifier state, and postconditions before extending a claim.
