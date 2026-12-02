@@ -7,7 +7,9 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <cwchar>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace intelpro {
@@ -127,13 +129,66 @@ inline bool require_medium() {
            elevation.TokenIsElevated == 0 && admin == FALSE;
 }
 
-inline HANDLE open_device(const wchar_t* device_path) {
-    HANDLE h = CreateFileW(device_path, 0,
-                           FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                           nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-    std::printf("OPEN|ok=%u|win32=%lu\n", h != INVALID_HANDLE_VALUE,
-                GetLastError());
-    return h;
+inline std::vector<std::wstring> device_paths() {
+    // The driver exposes an MS-DOS device name per adapter. Enumerating those
+    // names avoids embedding a machine-specific interface identifier.
+    std::vector<wchar_t> names(32768);
+    for (unsigned attempt = 0; attempt < 6; ++attempt) {
+        const DWORD used = QueryDosDeviceW(
+            nullptr, names.data(), static_cast<DWORD>(names.size()));
+        if (used) {
+            std::vector<std::wstring> paths;
+            for (size_t pos = 0; pos < used;) {
+                size_t end = pos;
+                while (end < used && names[end] != L'\0') ++end;
+                if (end == pos || end == used) break;
+                std::wstring name(names.data() + pos, end - pos);
+                if (name.size() > 10 &&
+                    _wcsnicmp(name.c_str(), L"INTELPRO_{", 10) == 0 &&
+                    name.back() == L'}')
+                    paths.push_back(std::wstring(L"\\\\.\\") + name);
+                pos = end + 1;
+            }
+            return paths;
+        }
+        if (GetLastError() != ERROR_INSUFFICIENT_BUFFER ||
+            names.size() >= 1048576) break;
+        names.resize(names.size() * 2);
+    }
+    return {};
+}
+
+inline HANDLE open_device() {
+    const auto paths = device_paths();
+    HANDLE selected = INVALID_HANDLE_VALUE;
+    size_t valid = 0;
+    for (const auto& path : paths) {
+        HANDLE h = CreateFileW(path.c_str(), 0,
+                               FILE_SHARE_READ | FILE_SHARE_WRITE |
+                                   FILE_SHARE_DELETE,
+                               nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL,
+                               nullptr);
+        if (h == INVALID_HANDLE_VALUE) continue;
+        // A read-only RSS query filters out other DOS devices with this prefix.
+        const auto q = query(h, kRssOid);
+        if (q.ok && q.status == 0 && q.bytes >= 12 && q.length >= 0x28 &&
+            q.length <= q.bytes - 12) {
+            ++valid;
+            if (selected == INVALID_HANDLE_VALUE) {
+                selected = h;
+                continue;
+            }
+        }
+        CloseHandle(h);
+    }
+    std::printf("DISCOVERY|candidates=%zu|valid=%zu\n", paths.size(), valid);
+    if (valid != 1 && selected != INVALID_HANDLE_VALUE) {
+        CloseHandle(selected);
+        selected = INVALID_HANDLE_VALUE;
+    }
+    if (valid != 1)
+        SetLastError(valid == 0 ? ERROR_NOT_FOUND : ERROR_MORE_DATA);
+    return selected;
 }
 
 inline std::vector<BYTE> rss_baseline(HANDLE device) {

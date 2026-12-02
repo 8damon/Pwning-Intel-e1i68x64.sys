@@ -17,7 +17,7 @@ These are **root causes**, not a count of every crash or experiment. [CODENAMES.
 
 ## Scope and reproduction
 
-The primary tests used Windows builds 29639.0 and 29708.1003, Intel 82574L, a fresh non-admin Medium-integrity caller, Driver Verifier off, and normal security controls. The relevant buffered IntelPRO IOCTLs are query `0x00172800` and set `0x00172804`. The PoCs accept the target's IntelPRO device interface path at runtime; no environment-specific interface identifier is embedded. They do not install the driver or change security configuration.
+The primary tests used Windows builds 29639.0 and 29708.1003, Intel 82574L, a fresh non-admin Medium-integrity caller, Driver Verifier off, and normal security controls. The relevant buffered IntelPRO IOCTLs are query `0x00172800` and set `0x00172804`. The PoCs discover the target's IntelPRO DOS device link automatically and check it with a read-only RSS query; no environment-specific interface identifier is embedded. They reject zero or multiple matching devices. They do not install the driver or change security configuration.
 
 Build with the existing Visual Studio C++ toolchain in an x64 Developer Command Prompt:
 
@@ -25,4 +25,4 @@ Build with the existing Visual Studio C++ toolchain in an x64 Developer Command 
 cl /nologo /std:c++17 /EHsc /W4 /WX SLEEPWALK\poc.cpp /Fe:SLEEPWALK.exe /link Advapi32.lib
 ```
 
-Replace the directory/name for the other five small PoCs. Supply `--control`, `--trigger`, or `--probe` followed by the device interface path as shown in each source's usage message. The KEYHOLE [disclosure path](KEYHOLE/validated/) has separate build/run instructions. The six small PoCs require a non-admin Medium token. `--trigger` paths can crash or hang a system; run only in an authorized disposable lab target. Packaging/build validation of this repository does not itself reproduce the historical results.
+Replace the directory/name for the other five small PoCs. Supply `--control`, `--trigger`, or `--probe` as shown in each source's usage message. The KEYHOLE [disclosure path](KEYHOLE/validated/) runs without arguments, has a read-only `--check-device` mode, and has separate build/run instructions. The six small PoCs require a non-admin Medium token. `--trigger` paths can crash or hang a system; run only in an authorized disposable lab target. Packaging/build validation of this repository does not itself reproduce the historical results.

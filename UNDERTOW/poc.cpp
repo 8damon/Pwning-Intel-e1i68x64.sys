@@ -35,14 +35,14 @@ intelpro::Result issue(HANDLE device, DWORD oid, DWORD mask_size,
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-    const bool control = argc == 3 && std::wcscmp(argv[1], L"--control") == 0;
-    const bool trigger = argc == 3 && std::wcscmp(argv[1], L"--trigger") == 0;
+    const bool control = argc == 2 && std::wcscmp(argv[1], L"--control") == 0;
+    const bool trigger = argc == 2 && std::wcscmp(argv[1], L"--trigger") == 0;
     if (!control && !trigger) {
-        std::puts("usage: undertow.exe --control|--trigger <device-path>  (trigger may crash/hang)");
+        std::puts("usage: undertow.exe --control|--trigger  (trigger may crash/hang)");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;
-    HANDLE device = intelpro::open_device(argv[2]);
+    HANDLE device = intelpro::open_device();
     if (device == INVALID_HANDLE_VALUE) return 4;
 
     intelpro::print_result("PRECLEAN", issue(device, kRemove, 1, 0));

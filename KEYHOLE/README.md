@@ -6,7 +6,7 @@
 
 ## PoCs
 
-- [poc.cpp](poc.cpp) is the small root-cause probe: `--probe <device-path>` first proves an out-of-object offset with a controlled 40-byte marker, then attempts a 40-byte read beyond the shared IO buffer. It is compiled but **has not been run in this cleaned form**. It may crash and does not identify `_EPROCESS`.
+- [poc.cpp](poc.cpp) is the small root-cause probe: `--probe` first proves an out-of-object offset with a controlled 40-byte marker, then attempts a 40-byte read beyond the shared IO buffer. It is compiled but **has not been run in this cleaned form**. It may crash and does not identify `_EPROCESS`.
 - [validated/e1i_token_direct.cpp](validated/e1i_token_direct.cpp) is a **sanitized adaptation of the source that disclosed `_EPROCESS.Token`**. It now takes the device interface as an argument and writes output in its working directory. The discovery and selected-read logic is retained, but this adapted source has not been rerun. [Disclosure-path notes](validated/README.md) explain the bounded discovery, build, and release gate.
 
 **Fix direction:** validate the complete 40-byte key window against the logical input buffer using subtraction before copying. Querying the key must not make an unchecked setter offset into an information-disclosure channel.

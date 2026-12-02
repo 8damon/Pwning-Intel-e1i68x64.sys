@@ -5,14 +5,14 @@
 #include <cwchar>
 
 int wmain(int argc, wchar_t** argv) {
-    const bool control = argc == 3 && std::wcscmp(argv[1], L"--control") == 0;
-    const bool trigger = argc == 3 && std::wcscmp(argv[1], L"--trigger") == 0;
+    const bool control = argc == 2 && std::wcscmp(argv[1], L"--control") == 0;
+    const bool trigger = argc == 2 && std::wcscmp(argv[1], L"--trigger") == 0;
     if (!control && !trigger) {
-        std::puts("usage: phantomtag.exe --control|--trigger <device-path>");
+        std::puts("usage: phantomtag.exe --control|--trigger");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;
-    HANDLE device = intelpro::open_device(argv[2]);
+    HANDLE device = intelpro::open_device();
     if (device == INVALID_HANDLE_VALUE) return 4;
 
     constexpr DWORD test_id = 0x1211;

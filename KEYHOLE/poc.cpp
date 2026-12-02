@@ -35,12 +35,12 @@ std::vector<BYTE> request(const std::vector<BYTE>& baseline, DWORD key_offset,
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc != 3 || std::wcscmp(argv[1], L"--probe") != 0) {
-        std::puts("usage: keyhole.exe --probe <device-path>  (kernel OOB read may crash)");
+    if (argc != 2 || std::wcscmp(argv[1], L"--probe") != 0) {
+        std::puts("usage: keyhole.exe --probe  (kernel OOB read may crash)");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;
-    HANDLE device = intelpro::open_device(argv[2]);
+    HANDLE device = intelpro::open_device();
     if (device == INVALID_HANDLE_VALUE) return 4;
 
     int result = 5;

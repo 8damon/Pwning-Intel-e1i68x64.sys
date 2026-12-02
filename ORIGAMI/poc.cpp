@@ -5,12 +5,12 @@
 #include <cwchar>
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc != 3 || std::wcscmp(argv[1], L"--trigger") != 0) {
-        std::puts("usage: origami.exe --trigger <device-path>  (crash-capable)");
+    if (argc != 2 || std::wcscmp(argv[1], L"--trigger") != 0) {
+        std::puts("usage: origami.exe --trigger  (crash-capable)");
         return 2;
     }
     if (!intelpro::require_medium()) return 3;
-    HANDLE device = intelpro::open_device(argv[2]);
+    HANDLE device = intelpro::open_device();
     if (device == INVALID_HANDLE_VALUE) return 4;
 
     int result = 5;

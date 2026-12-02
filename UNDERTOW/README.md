@@ -4,6 +4,6 @@
 
 **Runtime evidence:** On Windows build 29639.0, three independent Medium-integrity tests bugchecked `0xD1` in the driver's copy engine at `+0x71C40`, with the mask-copy return site `+0x7486` on the stack. A separate valid add/remove control completed without a new crash. Later `PROCESSPAINT` experiments showed attacker bytes crossing a live `_EPROCESS`, including its Token field, but the target crashed; no Token replacement or privilege escalation survived. Other same-root terminals are indexed in [CODENAMES.md](../CODENAMES.md).
 
-**PoC:** [poc.cpp](poc.cpp) runs a valid add/remove with `--control <device-path>` and the malformed add after the control with `--trigger <device-path>`. It is a cleaned source reconstruction of the root input, not a placement exploit for `_EPROCESS`. The trigger can crash or hang the lab system.
+**PoC:** [poc.cpp](poc.cpp) runs a valid add/remove with `--control` and the malformed add after the control with `--trigger`. It is a cleaned source reconstruction of the root input, not a placement exploit for `_EPROCESS`. The trigger can crash or hang the lab system.
 
 **Fix direction:** require `MaskSize <= actual_payload_length - 0x18`, check `PatternSize` and offset independently, and use checked wide arithmetic for the complete allocation size before any copy.

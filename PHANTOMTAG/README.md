@@ -4,6 +4,6 @@
 
 **Runtime evidence:** On Windows build 29639.0, two independent Medium-integrity tests completed the offset-zero add/remove control, then the one-field trigger bugchecked `0xD1` at the same driver RVA. A later read-observability audit found no user-visible return of the sampled bytes; this is not an `_EPROCESS` disclosure.
 
-**PoC:** [poc.cpp](poc.cpp) uses `--control <device-path>` for the valid add/remove and `--trigger <device-path>` for the offset-only mutation. It is a cleaned source reconstruction of the tested input. The trigger can reboot the lab system.
+**PoC:** [poc.cpp](poc.cpp) uses `--control` for the valid add/remove and `--trigger` for the offset-only mutation. It is a cleaned source reconstruction of the tested input. The trigger can reboot the lab system.
 
 **Fix direction:** validate descriptor offsets and the entire dereference width against the actual input buffer before deriving a recognizer pointer.
