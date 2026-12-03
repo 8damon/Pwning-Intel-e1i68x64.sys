@@ -4,6 +4,6 @@
 
 **Runtime evidence:** On Windows build 29708.1003, the boundary write experiment ended in `0x139/0x1D`. A separate experiment wrote zero into an unrelated live process's Token and then bugchecked; this is security-object corruption, not a working privilege escalation. A named-pipe test returned `WRT1` to a Medium `PeekNamedPipe` before `0x13A`, but required privileged placement and prefix capture. Detailed logs and dumps are held outside this repository.
 
-**PoC:** [poc.cpp](poc.cpp) sets a normal-sized key, valid complete table entries, and one trailing `0x5A` boundary marker with `--trigger`. This cleaned source represents the boundary-write input; it is **compiled but not run in this form** and makes no `_EPROCESS` placement claim. The trigger can bugcheck the system.
+**PoC:** [src/poc.cpp](src/poc.cpp) sets a normal-sized key, valid complete table entries, and one trailing `0x5A` boundary marker with `--trigger`. This cleaned source represents the boundary-write input; it is **compiled but not run in this form** and makes no `_EPROCESS` placement claim. The trigger can bugcheck the system.
 
 **Fix direction:** calculate the table allocation and copy lengths in checked wide arithmetic; ensure the allocated extent covers every copied byte and validate the table offset/length against the actual request.

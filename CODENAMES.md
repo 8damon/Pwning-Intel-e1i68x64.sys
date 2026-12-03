@@ -1,6 +1,6 @@
 # Codename index
 
-The six directory names identify independent input-validation or arithmetic defects. Names below identify a demonstrated impact, crash terminal, or research lead under one of those defects; they are not extra vulnerabilities by themselves.
+The six lowercase finding folders identify independent input-validation or arithmetic defects. Names below identify a demonstrated impact, crash terminal, or research lead under one of those defects; they are not extra vulnerabilities by themselves.
 
 | Name | Parent root | Evidence level and meaning |
 | --- | --- | --- |

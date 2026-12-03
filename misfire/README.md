@@ -4,6 +4,6 @@
 
 **Runtime evidence:** On Windows build 29708.1003, a 512-byte RSS table with a valid first entry completed cleanly; changing only that entry to `0x00FFFFFF` produced `0xD1` at `+0x24108`. Neither this path nor the related placement experiment changed `_EPROCESS.Token` or elevated the process.
 
-**PoC:** [poc.cpp](poc.cpp) uses `--control` for the valid entry and `--trigger` for the invalid one. It is a cleaned source reconstruction of the tested input. The trigger can reboot the lab system.
+**PoC:** [src/poc.cpp](src/poc.cpp) uses `--control` for the valid entry and `--trigger` for the invalid one. It is a cleaned source reconstruction of the tested input. The trigger can reboot the lab system.
 
 **Fix direction:** check the return of `KeGetProcessorIndexFromNumber` against the bitmap's actual capacity before using it as a byte offset.

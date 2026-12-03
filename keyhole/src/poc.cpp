@@ -1,7 +1,7 @@
 // KEYHOLE: the RSS key offset is not bounded to the declared input object.
 // The controlled case proves the parser accepts an out-of-object offset; the
 // second case reads 40 bytes beyond the shared METHOD_BUFFERED allocation.
-#include "../common/intelpro.hpp"
+#include "../../common/intelpro.hpp"
 
 #include <algorithm>
 #include <cwchar>

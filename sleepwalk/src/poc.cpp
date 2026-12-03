@@ -1,6 +1,6 @@
 // SLEEPWALK: 32-bit PatternOffset + PatternSize wraps past the extent check.
 // One request is expected to bugcheck the authorized test VM (0xD1 read).
-#include "../common/intelpro.hpp"
+#include "../../common/intelpro.hpp"
 
 #include <cwchar>
 

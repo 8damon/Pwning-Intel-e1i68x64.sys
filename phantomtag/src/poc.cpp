@@ -1,6 +1,6 @@
 // PHANTOMTAG: an unchecked PM recognizer offset reaches a kernel OOB read.
 // --control performs a valid add/remove; --trigger is crash-capable.
-#include "../common/intelpro.hpp"
+#include "../../common/intelpro.hpp"
 
 #include <cwchar>
 
